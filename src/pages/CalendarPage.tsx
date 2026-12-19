@@ -114,7 +114,7 @@ export default function CalendarPage() {
         </div>
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
         {view === 'month' ? (
           <Card className="overflow-hidden">
             <div className="grid grid-cols-7 border-b border-line">

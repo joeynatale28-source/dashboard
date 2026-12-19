@@ -119,6 +119,7 @@ export function CommandPalette() {
           <Search className="size-4 text-faint" />
           <input
             ref={inputRef}
+            autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search pages, links, homework, meets, quizzes…"

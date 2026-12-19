@@ -142,7 +142,7 @@ export default function StudyPage() {
         }
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
           <CardHeader title="Quiz library" action={<span className="text-[11px] text-faint">{library.length} quizzes</span>} />
           {library.length === 0 ? (

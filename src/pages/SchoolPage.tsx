@@ -125,7 +125,7 @@ export default function SchoolPage() {
         </label>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-5">
           {showOverdue && overdue.length > 0 && (
             <Card>
