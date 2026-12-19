@@ -86,6 +86,18 @@ export function SyncLabel({ text, state = 'ok' }: { text: string; state?: 'ok' |
 
 type BtnVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
+export function btnClass(variant: BtnVariant = 'secondary', size: 'sm' | 'md' = 'md', className?: string) {
+  return cx(
+    'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-inner font-medium transition-colors disabled:opacity-40',
+    size === 'sm' ? 'h-7 px-2.5 text-[12px]' : 'h-9 px-3.5 text-[13px]',
+    variant === 'primary' && 'bg-accent text-[var(--accent-contrast)] hover:brightness-110 active:brightness-95',
+    variant === 'secondary' && 'border border-line-strong bg-raised text-fg hover:bg-hover',
+    variant === 'ghost' && 'text-muted hover:bg-hover hover:text-fg',
+    variant === 'danger' && 'border border-line-strong text-danger hover:bg-[color-mix(in_oklab,var(--danger)_10%,transparent)]',
+    className,
+  )
+}
+
 export function Button({
   variant = 'secondary',
   size = 'md',
@@ -99,21 +111,34 @@ export function Button({
   icon?: LucideIcon
 }) {
   return (
-    <button
-      {...rest}
-      className={cx(
-        'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-inner font-medium transition-colors disabled:opacity-40',
-        size === 'sm' ? 'h-7 px-2.5 text-[12px]' : 'h-9 px-3.5 text-[13px]',
-        variant === 'primary' && 'bg-accent text-[var(--accent-contrast)] hover:brightness-110 active:brightness-95',
-        variant === 'secondary' && 'border border-line-strong bg-raised text-fg hover:bg-hover',
-        variant === 'ghost' && 'text-muted hover:bg-hover hover:text-fg',
-        variant === 'danger' && 'border border-line-strong text-danger hover:bg-[color-mix(in_oklab,var(--danger)_10%,transparent)]',
-        className,
-      )}
-    >
+    <button {...rest} className={btnClass(variant, size, className)}>
       {Icon && <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} />}
       {children}
     </button>
+  )
+}
+
+/** Router link styled as a button (no nested interactive elements). */
+export function LinkButton({
+  to,
+  variant = 'secondary',
+  size = 'md',
+  icon: Icon,
+  children,
+  className,
+}: {
+  to: string
+  variant?: BtnVariant
+  size?: 'sm' | 'md'
+  icon?: LucideIcon
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <RouterLink to={to} className={btnClass(variant, size, className)}>
+      {Icon && <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} />}
+      {children}
+    </RouterLink>
   )
 }
 

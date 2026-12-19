@@ -376,7 +376,7 @@ export function FreeChartCard() {
               itemStyle={{ color: 'var(--text)' }}
               formatter={(v) => [formatSwimTime(Number(v)), '50 Free']}
             />
-            <Line type="monotone" dataKey="time" stroke="var(--accent)" strokeWidth={2} dot={{ r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', strokeWidth: 2 }} activeDot={{ r: 5 }} />
+            <Line type="monotone" dataKey="time" stroke="var(--accent)" strokeWidth={2} dot={{ r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', strokeWidth: 2 }} activeDot={{ r: 5 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
