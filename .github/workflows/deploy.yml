@@ -27,6 +27,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      - name: Build portal into dist/portal
+        working-directory: portal
+        run: |
+          npm ci
+          npm run build
+          mv dist ../dist/portal
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
