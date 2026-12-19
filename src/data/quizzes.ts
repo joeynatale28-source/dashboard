@@ -1,20 +1,17 @@
 import type { Quiz, QuizAttempt } from '../types'
-import { addDays, at } from '../lib/dates'
+import { addDays } from '../lib/dates'
 import { TODAY } from './today'
 
 /**
- * Practice quizzes only, never real schoolwork. This array is also the
- * future import shape. correct_index feeds the review layout only.
+ * Sample practice quizzes in Joey's classes (not real schoolwork).
+ * Same shape the future quiz import will use.
  */
 export const quizzes: Quiz[] = [
   {
     id: 'q-alg',
     title: 'Algebra I — Point-Slope Review',
-    subject: 'Algebra I (College Prep)',
     classId: 'alg',
     topics: ['Point-slope form', 'Slope from two points', 'Parallel and perpendicular lines'],
-    status: 'ready',
-    strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: false },
     questions: [
       {
         prompt: 'Which equation is in point-slope form for the line through (2, −3) with slope 4?',
@@ -75,11 +72,8 @@ export const quizzes: Quiz[] = [
   {
     id: 'q-chem',
     title: 'Chemical Reactions — Balancing',
-    subject: 'ADV Physical Science',
     classId: 'sci',
     topics: ['Balancing equations', 'Reaction types', 'Conservation of mass'],
-    status: 'ready',
-    strictness: { warn_at_events: 3, auto_submit_at_events: 6, one_at_a_time: true, allow_back: true },
     questions: [
       {
         prompt: 'Which coefficients balance this equation?  __Al + __O₂ → __Al₂O₃',
@@ -122,11 +116,8 @@ export const quizzes: Quiz[] = [
   {
     id: 'q-spa',
     title: 'Unidad 3 — Los días y los meses',
-    subject: 'Foundations of Spanish Part A',
     classId: 'spa',
     topics: ['Days of the week', 'Months', 'Writing dates'],
-    status: 'ready',
-    strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: true },
     questions: [
       { prompt: '¿Cómo se dice “Wednesday” en español?', options: ['martes', 'miércoles', 'jueves', 'viernes'], correct_index: 1, explanation: 'Miércoles is Wednesday. Martes is Tuesday, jueves is Thursday.' },
       { prompt: 'What month is “agosto”?', options: ['April', 'August', 'October', 'June'], correct_index: 1, explanation: 'Agosto is August.' },
@@ -136,26 +127,13 @@ export const quizzes: Quiz[] = [
       { prompt: '¿Qué día es mañana si hoy es domingo?', options: ['lunes', 'sábado', 'martes', 'viernes'], correct_index: 0, explanation: 'Mañana means tomorrow. The day after domingo is lunes.' },
     ],
   },
-  {
-    id: 'q-eng-pending',
-    title: 'The Outsiders — Chapters 1–6 Check',
-    subject: 'English 7',
-    classId: 'eng',
-    topics: ['The Outsiders, chapters 1–6'],
-    status: 'pending',
-    strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: true },
-    questions: [
-      { prompt: 'Who narrates The Outsiders?', options: ['Darry', 'Ponyboy', 'Johnny', 'Dally'], correct_index: 1, explanation: 'Ponyboy Curtis tells the story in first person.' },
-      { prompt: 'Where do Ponyboy and Johnny hide after the fight in the park?', options: ['The Dingo', 'An abandoned church', 'The drive-in', 'Buck Merril’s house'], correct_index: 1, explanation: 'Dally sends them to an abandoned church in Windrixville.' },
-    ],
-  },
 ]
 
-const ago = (n: number, time: string) => at(addDays(TODAY, -n), time)
+const ago = (n: number) => addDays(TODAY, -n)
 
 export const attempts: QuizAttempt[] = [
-  { id: 'at1', quizId: 'q-alg', date: ago(1, '19:12'), score: 78, integrity: '2 tab switches · 48s away', answers: [0, 2, 0, 0, 3, 1, 3, 1, 0] },
-  { id: 'at2', quizId: 'q-alg', date: ago(5, '16:40'), score: 56, integrity: 'No focus events', answers: [] },
-  { id: 'at3', quizId: 'q-chem', date: ago(1, '20:05'), score: 83, integrity: '1 window switch · 6s away', answers: [0, 1, 1, 2, 1, 1] },
-  { id: 'at4', quizId: 'q-spa', date: ago(2, '11:22'), score: 100, integrity: 'No focus events', answers: [1, 1, 1, 2, 2, 0] },
+  { id: 'at1', quizId: 'q-alg', date: ago(1), score: 78 },
+  { id: 'at2', quizId: 'q-alg', date: ago(5), score: 56 },
+  { id: 'at3', quizId: 'q-chem', date: ago(1), score: 83 },
+  { id: 'at4', quizId: 'q-spa', date: ago(2), score: 100 },
 ]

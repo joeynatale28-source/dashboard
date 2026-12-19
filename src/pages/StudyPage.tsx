@@ -1,91 +1,55 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { ArrowUpRight, NotebookPen } from 'lucide-react'
-import { useStore } from '../state/store'
+import { Link } from 'react-router-dom'
+import { TODAY } from '../data/today'
+import { classOf } from '../data/classes'
 import { attempts, quizzes } from '../data/quizzes'
-import { fmt, relDay } from '../lib/dates'
-import { Dialog, Dot, Empty, Page, PageHead, Section } from '../components/ui/ui'
+import { date } from '../lib/dates'
+import { Sheet } from '../components/Sheet'
+import { Fact, Page, Section } from '../components/ui'
 import type { Quiz } from '../types'
 
-function QuizDetail({ quiz, onClose }: { quiz: Quiz | null; onClose: () => void }) {
-  const nav = useNavigate()
-  const { classOf } = useStore()
-  if (!quiz) return null
-  const history = attempts.filter((a) => a.quizId === quiz.id).sort((a, b) => b.date.localeCompare(a.date))
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={quiz.title}
-      width={500}
-      footer={<button className="btn primary" onClick={() => nav(`/study/${quiz.id}/take`)}>Start practice</button>}
-    >
-      <p className="t-sub flex items-center gap-2">
-        <Dot color={classOf(quiz.classId).color} /> {quiz.subject} · {quiz.questions.length} questions
-      </p>
-      <p className="t-label mt-5 mb-1.5">Covers</p>
-      <ul className="space-y-1">
-        {quiz.topics.map((t) => (
-          <li key={t} className="t-body">{t}</li>
-        ))}
-      </ul>
-      <p className="t-label mt-5 mb-1.5">Past attempts</p>
-      {history.length === 0 ? (
-        <p className="t-sub">Not tried yet.</p>
-      ) : (
-        <div className="divide-y divide-line">
-          {history.map((a) => (
-            <div key={a.id} className="flex items-baseline gap-4 py-2.5">
-              <span className="num w-12 text-[15px] font-semibold">{a.score}%</span>
-              <span className="flex-1">
-                <span className="block text-[14px]">{relDay(a.date)}, {fmt.time(a.date)}</span>
-                <span className="t-meta">{a.integrity}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-    </Dialog>
-  )
-}
+const historyOf = (id: string) => attempts.filter((a) => a.quizId === id).sort((a, b) => b.date.localeCompare(a.date))
 
 export default function StudyPage() {
-  const { classOf, prefs } = useStore()
   const [open, setOpen] = useState<Quiz | null>(null)
-  const ready = quizzes.filter((q) => q.status === 'ready')
-  const lincgo = prefs.links.find((l) => l.id === 'lincgo')
-
   return (
     <Page>
-      <PageHead title="Study" sub="Practice quizzes. Real schoolwork stays in Schoology." />
-      <Section title="Quizzes" first>
-        {ready.length === 0 ? (
-          <Empty icon={NotebookPen} title="No practice quizzes yet" body="Quizzes Muse drafts show up here after you approve them." />
-        ) : (
-          <div className="space-y-2">
-            {ready.map((q) => {
-              const last = attempts.filter((a) => a.quizId === q.id).sort((a, b) => b.date.localeCompare(a.date))[0]
-              return (
-                <button key={q.id} onClick={() => setOpen(q)} className="row link w-full text-left">
-                  <span className="lead"><Dot color={classOf(q.classId).color} /></span>
-                  <span className="title">{q.title}</span>
-                  <span className="side">{last ? <><span className="font-semibold text-ink">{last.score}%</span> · {relDay(last.date)}</> : 'Not tried'}</span>
-                  <span className="subtitle">{q.subject} · {q.questions.length} questions</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
+      <h1 className="h1">Study</h1>
+      <p className="lede">Practice quizzes for what’s coming up in class.</p>
+
+      <Section label="Quizzes">
+        {quizzes.map((q) => {
+          const h = historyOf(q.id)
+          return (
+            <div key={q.id} className="row tap" role="button" tabIndex={0} onClick={() => setOpen(q)} onKeyDown={(e) => e.key === 'Enter' && setOpen(q)}>
+              <div className="row-main">
+                <p className="row-title">{q.title}</p>
+                <p className="row-sub">{classOf(q.classId).name}</p>
+                <p className="meta">
+                  {h.length ? `Last ${h[0].score}% · ${h.length} ${h.length === 1 ? 'attempt' : 'attempts'}` : 'Not tried yet'}
+                </p>
+              </div>
+              <Link to={`/study/${q.id}`} className="btn primary" style={{ marginTop: 4 }} onClick={(e) => e.stopPropagation()}>Start</Link>
+            </div>
+          )
+        })}
       </Section>
-      <p className="t-meta mt-8 px-3">
-        Lincgo is still required for school assignments.{' '}
-        {lincgo?.url ? (
-          <a href={lincgo.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-0.5 text-[var(--link)]">Open Lincgo <ArrowUpRight size={13} /></a>
-        ) : (
-          <span>Add its address on the Links page to open it from here.</span>
-        )}
-      </p>
-      <QuizDetail quiz={open} onClose={() => setOpen(null)} />
+
+      {open && (
+        <Sheet
+          open
+          onClose={() => setOpen(null)}
+          title={open.title}
+          actions={<Link to={`/study/${open.id}`} className="btn primary">Start</Link>}
+        >
+          <div className="facts">
+            <Fact k="Class" v={classOf(open.classId).name} />
+            <Fact k="Questions" v={open.questions.length} />
+            <Fact k="Covers" v={open.topics.join(', ')} />
+            {historyOf(open.id)[0] && <Fact k="Last try" v={`${historyOf(open.id)[0].score}% · ${date(historyOf(open.id)[0].date, TODAY)}`} />}
+          </div>
+        </Sheet>
+      )}
     </Page>
   )
 }

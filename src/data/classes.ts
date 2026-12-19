@@ -1,13 +1,17 @@
 import type { ClassInfo } from '../types'
 
+/** Hungary Creek Middle School, 7th grade. Day 1 = periods 1–4, Day 2 = periods 5–8. */
 export const classes: ClassInfo[] = [
-  { id: 'alg', name: 'Algebra I (College Prep)', short: 'Algebra', teacher: 'Abir Abielmona', room: '2808', color: '#2563EB', day: 'Day 1', period: 1 },
-  { id: 'eng', name: 'English 7', short: 'English', teacher: 'Brittany Dawson', room: '2709', color: '#059669', day: 'Day 1', period: 2 },
-  { id: 'inv', name: 'Inventions & Innovations', short: 'Inventions', teacher: 'Lewis Griffin', room: '1503', color: '#D97706', day: 'Day 1', period: 3 },
-  { id: 'sci', name: 'ADV Physical Science', short: 'Science', teacher: 'Jack Clark', room: '2702', color: '#7C3AED', day: 'Day 1', period: 4 },
-  { id: 'ss', name: 'SS7/Economics ACC', short: 'SS7', teacher: 'Karen Haluska', room: '2703', color: '#DC2626', day: 'Day 2', period: 5 },
-  { id: 'art', name: 'Art 7', short: 'Art', teacher: 'Steven Cogbill', room: '1510', color: '#DB2777', day: 'Day 2', period: 6 },
-  { id: 'spa', name: 'Foundations of Spanish Part A', short: 'Spanish', teacher: 'Chelsea Easter', room: '1507', color: '#0891B2', day: 'Day 2', period: 7 },
-  { id: 'pe', name: 'Health/PE 7', short: 'Health/PE', teacher: 'Carolyn Ludwigson', room: 'Gym', color: '#65A30D', day: 'Day 2', period: 8 },
-  { id: 'adv', name: 'Advisory', short: 'Advisory', teacher: 'Kyle Flanders', room: '2706', color: '#8C8C8C', day: null, period: null },
+  { id: 'alg', name: 'Algebra I', teacher: 'Abir Abielmona', room: '2808', day: 'Day 1', period: 1 },
+  { id: 'eng', name: 'English 7', teacher: 'Brittany Dawson', room: '2709', day: 'Day 1', period: 2 },
+  { id: 'inv', name: 'Inventions & Innovations', teacher: 'Lewis Griffin', room: '1503', day: 'Day 1', period: 3 },
+  { id: 'sci', name: 'ADV Physical Science', teacher: 'Jack Clark', room: '2702', day: 'Day 1', period: 4 },
+  { id: 'ss', name: 'SS7/Economics ACC', teacher: 'Karen Haluska', room: '2703', day: 'Day 2', period: 5 },
+  { id: 'art', name: 'Art 7', teacher: 'Steven Cogbill', room: '1510', day: 'Day 2', period: 6 },
+  { id: 'spa', name: 'Foundations of Spanish Part A', teacher: 'Chelsea Easter', room: '1507', day: 'Day 2', period: 7 },
+  { id: 'pe', name: 'Health/PE 7', teacher: 'Carolyn Ludwigson', room: 'Gym', day: 'Day 2', period: 8 },
+  { id: 'adv', name: 'Advisory', teacher: 'Kyle Flanders', room: '2706', day: null, period: null },
 ]
+
+export const classOf = (id: string) => classes.find((c) => c.id === id) ?? classes[classes.length - 1]
+export const room = (r: string) => (/^\d/.test(r) ? `Room ${r}` : r)

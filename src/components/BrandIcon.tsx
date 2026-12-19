@@ -1,16 +1,13 @@
 import type { ReactNode } from 'react'
-import { siGithub, siGoogledrive } from 'simple-icons'
+import { siGithub } from 'simple-icons'
 
 /**
- * White monochrome brand marks at one optical size (haunt.gg treatment).
- * Everything renders with currentColor.
- * - Simple Icons (CC0): GitHub, Google Drive.
- * - PowerSchool: selfh.st icon set (light variant), recolored to currentColor.
- * - Daylight and Shelf: redrawn from their own app marks (sun arc, folder).
- * - Letter, Swim Ahead, team store: simple solid glyphs in the same style.
- * - Schoology, Knowt, Lincgo: no monochrome mark is published anywhere
- *   reachable, so they use neutral solid glyphs (cap, cards, link) until
- *   official marks are added here.
+ * Small white monochrome marks for the links row. All draw in currentColor.
+ * - GitHub: Simple Icons (CC0).
+ * - PowerSchool: selfh.st icons (CC BY 4.0), single colour.
+ * - Daylight, Letter, Shelf: drawn from their own app marks.
+ * - Schoology, Knowt, Lincgo: no single-colour mark is published, so these
+ *   are neutral glyphs until official marks are added.
  */
 type Glyph = { title: string; viewBox?: string; body: () => ReactNode }
 
@@ -18,7 +15,6 @@ const si = (i: { title: string; path: string }): Glyph => ({ title: i.title, bod
 
 export const brandIcons: Record<string, Glyph> = {
   github: si(siGithub),
-  drive: si(siGoogledrive),
   powerschool: {
     title: 'PowerSchool',
     viewBox: '0 0 512 512',
@@ -46,21 +42,6 @@ export const brandIcons: Record<string, Glyph> = {
         fillRule="evenodd"
         d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Zm.8 3.1a1 1 0 0 0-1.1 1.6l6.1 4.4a2 2 0 0 0 2.4 0l6.1-4.4a1 1 0 1 0-1.2-1.6L12 12l-6.2-4.4Z"
       />
-    ),
-  },
-  swimahead: {
-    title: 'Swim Ahead',
-    body: () => (
-      <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-        <path d="M2 9.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
-        <path d="M2 16.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
-      </g>
-    ),
-  },
-  store: {
-    title: 'Team store',
-    body: () => (
-      <path fillRule="evenodd" d="M8 7V6a4 4 0 1 1 8 0v1h2.6a1.5 1.5 0 0 1 1.5 1.4l.8 11.5A2 2 0 0 1 18.9 22H5.1a2 2 0 0 1-2-2.1l.8-11.5A1.5 1.5 0 0 1 5.4 7H8Zm2 0h4V6a2 2 0 1 0-4 0v1Z" />
     ),
   },
   schoology: {
@@ -92,26 +73,13 @@ export const brandIcons: Record<string, Glyph> = {
   },
 }
 
-export const iconKeys = Object.keys(brandIcons)
 
-export function BrandIcon({ icon, size = 22, scale = 1 }: { icon: string; size?: number; scale?: number }) {
-  const g = brandIcons[icon] ?? brandIcons.lincgo
-  const s = size * scale
+export function BrandIcon({ icon, size = 18 }: { icon: string; size?: number }) {
+  const g = brandIcons[icon]
+  if (!g) return null
   return (
-    <svg role="img" aria-label={g.title} viewBox={g.viewBox ?? '0 0 24 24'} width={s} height={s} fill="currentColor" className="shrink-0">
+    <svg aria-hidden="true" viewBox={g.viewBox ?? '0 0 24 24'} width={size} height={size} fill="currentColor" style={{ flex: 'none' }}>
       {g.body()}
     </svg>
-  )
-}
-
-/** Neutral tile holding a white icon, for link grids. */
-export function IconTile({ icon, scale = 1, size = 52 }: { icon: string; scale?: number; size?: number }) {
-  return (
-    <span
-      className="inline-grid shrink-0 place-items-center text-ink"
-      style={{ width: size, height: size, borderRadius: 14, background: 'var(--tile)', border: '1px solid var(--line)' }}
-    >
-      <BrandIcon icon={icon} size={size * 0.46} scale={scale} />
-    </span>
   )
 }

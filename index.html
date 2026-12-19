@@ -6,27 +6,19 @@
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#121212" />
     <link rel="icon" type="image/svg+xml" href="./mark.svg" />
-    <title>Dashboard</title>
+    <title>Today · Dashboard</title>
     <style>
       /* First paint: dark canvas + sidebar skeleton before the app loads. Never blank white. */
       html, body { margin: 0; background: #121212; color: #ededed; }
       .boot { display: flex; min-height: 100vh; }
-      .boot-side { width: 250px; background: #0f1011; border-right: 1px solid rgba(255,255,255,.08); padding: 20px 14px; box-sizing: border-box; }
-      .boot-mark { width: 120px; height: 22px; border-radius: 6px; background: rgba(255,255,255,.08); margin: 0 8px 28px; }
-      .boot-row { height: 14px; border-radius: 7px; background: rgba(255,255,255,.05); margin: 0 8px 30px; }
-      @media (max-width: 768px) { .boot-side { display: none; } }
+      .boot-side { width: 212px; background: #0f1011; border-right: 1px solid rgba(255,255,255,.08); padding: 20px 24px; box-sizing: border-box; font: 700 15px/1 system-ui, sans-serif; letter-spacing: -0.02em; color: #ededed; }
+      @media (max-width: 760px) { .boot-side { display: none; } }
     </style>
   </head>
   <body>
     <div id="root">
       <div class="boot" aria-hidden="true">
-        <div class="boot-side">
-          <div class="boot-mark"></div>
-          <div class="boot-row" style="width: 70%"></div>
-          <div class="boot-row" style="width: 60%"></div>
-          <div class="boot-row" style="width: 65%"></div>
-          <div class="boot-row" style="width: 55%"></div>
-        </div>
+        <div class="boot-side">Dashboard</div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
