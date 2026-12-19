@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+/* ------------------------------------------------------------------------ */
+/* Design tokens. Every color in the app comes from these variables.         */
+/* Accent and radius are overridden at runtime by the preview state.         */
+/* ------------------------------------------------------------------------ */
+:root,
+[data-theme='dark'] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-raised: #111111;
+  --surface-hover: #161616;
+  --border: #1f1f1f;
+  --border-strong: #262626;
+  --text: #f5f5f5;
+  --text-muted: #8b8b8b;
+  --text-faint: #5c5c5c;
+  --accent: #2684ff;
+  --accent-contrast: #ffffff;
+  --danger: #f07171;
+  --warning: #e8a33d;
+  --success: #3cc6a8;
+  --radius: 12px;
+  --pad: 1rem;
+  --row: 2.5rem;
+  color-scheme: dark;
+}
+
+/* Light theme is a preview only (Settings). Dark is the default. */
+[data-theme='light'] {
+  --bg: #f6f6f5;
+  --surface: #ffffff;
+  --surface-raised: #fafafa;
+  --surface-hover: #f1f1f0;
+  --border: #e7e7e5;
+  --border-strong: #dcdcda;
+  --text: #111111;
+  --text-muted: #6b6b6b;
+  --text-faint: #a3a3a3;
+  color-scheme: light;
+}
+
+[data-density='compact'] {
+  --pad: 0.75rem;
+  --row: 2.125rem;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-hover: var(--surface-hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --radius-card: var(--radius);
+  --radius-inner: calc(var(--radius) * 0.66);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --spacing-pad: var(--pad);
+  --spacing-row: var(--row);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'cv11', 'ss01';
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .field {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-inner);
+    padding: 0.5rem 0.7rem;
+    outline: none;
+    transition: border-color 120ms;
+  }
+  .field:focus {
+    border-color: var(--accent);
+  }
+  .field::placeholder {
+    color: var(--text-faint);
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+}
+
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+@keyframes spin-once {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-once {
+  animation: spin-once 0.8s ease-in-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.fade-in {
+  animation: fade-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
