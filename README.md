@@ -15,6 +15,8 @@ npm run preview    # serve dist/ locally
 
 ## Routes
 
+URLs use hash routing in the browser, so `/school` is `/#/school`.
+
 | Route | Page |
 | --- | --- |
 | `/` | Home: slim top strip, test-day strip, Muse welcome, three columns (today + favorites / week + homework + tests / next meet + best times + 50 Free chart) |
@@ -89,9 +91,15 @@ Components receive data from `src/data` and hold only local UI state. Nothing fe
 - **Admin is desktop-first.** It works on a phone but says so.
 - Patterns borrowed (no code copied): Glance's three-column home, Homarr's edit-in-place admin, Flame's favorites and categories, Dashy's ⌘K, Heimdall's auto-logo-on-add (typing a known name in "Add link" picks its logo).
 
-## Static hosting note
+## Deploy (GitHub Pages)
 
-Routing uses `BrowserRouter`, which needs the host to serve `index.html` for deep links like `/school`. `vite preview` does this already. On GitHub Pages, copy `dist/index.html` to `dist/404.html` at deploy time (or switch to `HashRouter`). For a subpath deploy, build with `vite build --base=/subpath/` — the router reads `BASE_URL`. Hosting, DNS and CI are not set up in this pass.
+Deploy the **built** site, not the source. GitHub Pages serving the repo root shows a blank white page, because the browser can't run `src/main.tsx`.
+
+1. Repo **Settings → Pages → Build and deployment → Source**: choose **GitHub Actions** (not "Deploy from a branch").
+2. Push to `main` (or open **Actions → Deploy to GitHub Pages → Run workflow**). The workflow in `.github/workflows/deploy.yml` runs `npm ci && npm run build` and publishes `dist/`.
+3. When the run is green, the site is at `https://<user>.github.io/dashboard/` (or `joeynatale.com/dashboard/` if the account has a custom domain).
+
+The build uses relative asset paths (`base: './'`) and hash routing (`/#/school`), so it works from any folder or domain, and refresh or deep links never 404. No server rewrites or `404.html` trick needed. For any other static host, upload the contents of `dist/`.
 
 ## What the logic pass adds
 
