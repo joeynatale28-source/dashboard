@@ -1,8 +1,10 @@
 import type { Quiz, QuizAttempt } from '../types'
+import { addDays, at } from '../lib/dates'
+import { TODAY } from './today'
 
 /**
- * Practice quizzes only, never real schoolwork.
- * This array is also the future import shape (see README).
+ * Practice quizzes only, never real schoolwork. This array is also the
+ * future import shape. correct_index feeds the review layout only.
  */
 export const quizzes: Quiz[] = [
   {
@@ -10,8 +12,8 @@ export const quizzes: Quiz[] = [
     title: 'Algebra I — Point-Slope Review',
     subject: 'Algebra I (College Prep)',
     classId: 'alg',
-    createdBy: 'Muse',
-    status: 'published',
+    topics: ['Point-slope form', 'Slope from two points', 'Parallel and perpendicular lines'],
+    status: 'ready',
     strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: false },
     questions: [
       {
@@ -72,11 +74,11 @@ export const quizzes: Quiz[] = [
   },
   {
     id: 'q-chem',
-    title: 'Chemical Reactions — Balancing Practice',
+    title: 'Chemical Reactions — Balancing',
     subject: 'ADV Physical Science',
     classId: 'sci',
-    createdBy: 'Muse',
-    status: 'published',
+    topics: ['Balancing equations', 'Reaction types', 'Conservation of mass'],
+    status: 'ready',
     strictness: { warn_at_events: 3, auto_submit_at_events: 6, one_at_a_time: true, allow_back: true },
     questions: [
       {
@@ -122,8 +124,8 @@ export const quizzes: Quiz[] = [
     title: 'Unidad 3 — Los días y los meses',
     subject: 'Foundations of Spanish Part A',
     classId: 'spa',
-    createdBy: 'Joey',
-    status: 'published',
+    topics: ['Days of the week', 'Months', 'Writing dates'],
+    status: 'ready',
     strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: true },
     questions: [
       { prompt: '¿Cómo se dice “Wednesday” en español?', options: ['martes', 'miércoles', 'jueves', 'viernes'], correct_index: 1, explanation: 'Miércoles is Wednesday. Martes is Tuesday, jueves is Thursday.' },
@@ -139,70 +141,21 @@ export const quizzes: Quiz[] = [
     title: 'The Outsiders — Chapters 1–6 Check',
     subject: 'English 7',
     classId: 'eng',
-    createdBy: 'Muse',
-    status: 'pending-approval',
+    topics: ['The Outsiders, chapters 1–6'],
+    status: 'pending',
     strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: true },
     questions: [
       { prompt: 'Who narrates The Outsiders?', options: ['Darry', 'Ponyboy', 'Johnny', 'Dally'], correct_index: 1, explanation: 'Ponyboy Curtis tells the story in first person.' },
       { prompt: 'Where do Ponyboy and Johnny hide after the fight in the park?', options: ['The Dingo', 'An abandoned church', 'The drive-in', 'Buck Merril’s house'], correct_index: 1, explanation: 'Dally sends them to an abandoned church in Windrixville.' },
     ],
   },
-  {
-    id: 'q-ss-pending',
-    title: 'Chapter 4 — Markets & Prices Practice',
-    subject: 'SS7/Economics ACC',
-    classId: 'ss',
-    createdBy: 'Muse',
-    status: 'pending-approval',
-    strictness: { warn_at_events: 2, auto_submit_at_events: 5, one_at_a_time: true, allow_back: false },
-    questions: [
-      { prompt: 'If demand rises and supply stays the same, the equilibrium price will…', options: ['fall', 'rise', 'stay the same', 'drop to zero'], correct_index: 1, explanation: 'More demand at the same supply pushes the equilibrium price up.' },
-    ],
-  },
 ]
+
+const ago = (n: number, time: string) => at(addDays(TODAY, -n), time)
 
 export const attempts: QuizAttempt[] = [
-  {
-    id: 'att-1', quizId: 'q-alg', date: '2027-01-03T19:12:00', scorePercent: 78, correctCount: 7, durationSeconds: 642,
-    integrity: [
-      { kind: 'tab-switch', at: '2027-01-03T19:15:40', awaySeconds: 31 },
-      { kind: 'tab-switch', at: '2027-01-03T19:19:02', awaySeconds: 17 },
-    ],
-    responses: [
-      { selectedIndex: 0, result: 'correct' }, { selectedIndex: 2, result: 'correct' }, { selectedIndex: 0, result: 'incorrect' },
-      { selectedIndex: 0, result: 'correct' }, { selectedIndex: 3, result: 'correct' }, { selectedIndex: 1, result: 'correct' },
-      { selectedIndex: 3, result: 'incorrect' }, { selectedIndex: 1, result: 'correct' }, { selectedIndex: 0, result: 'correct' },
-    ],
-  },
-  {
-    id: 'att-2', quizId: 'q-alg', date: '2026-12-30T16:40:00', scorePercent: 56, correctCount: 5, durationSeconds: 811,
-    integrity: [], responses: [],
-  },
-  {
-    id: 'att-3', quizId: 'q-chem', date: '2027-01-03T20:05:00', scorePercent: 83, correctCount: 5, durationSeconds: 405,
-    integrity: [{ kind: 'window-blur', at: '2027-01-03T20:08:10', awaySeconds: 6 }],
-    responses: [
-      { selectedIndex: 0, result: 'correct' }, { selectedIndex: 1, result: 'correct' }, { selectedIndex: 1, result: 'correct' },
-      { selectedIndex: 2, result: 'incorrect' }, { selectedIndex: 1, result: 'correct' }, { selectedIndex: 1, result: 'correct' },
-    ],
-  },
-  {
-    id: 'att-4', quizId: 'q-spa', date: '2027-01-02T11:22:00', scorePercent: 100, correctCount: 6, durationSeconds: 188,
-    integrity: [],
-    responses: [
-      { selectedIndex: 1, result: 'correct' }, { selectedIndex: 1, result: 'correct' }, { selectedIndex: 1, result: 'correct' },
-      { selectedIndex: 2, result: 'correct' }, { selectedIndex: 2, result: 'correct' }, { selectedIndex: 0, result: 'correct' },
-    ],
-  },
-  {
-    id: 'att-5', quizId: 'q-spa', date: '2026-12-28T10:03:00', scorePercent: 67, correctCount: 4, durationSeconds: 240,
-    integrity: [
-      { kind: 'tab-switch', at: '2026-12-28T10:04:30', awaySeconds: 22 },
-      { kind: 'tab-switch', at: '2026-12-28T10:05:50', awaySeconds: 41 },
-      { kind: 'copy-attempt', at: '2026-12-28T10:06:10' },
-    ],
-    responses: [],
-  },
+  { id: 'at1', quizId: 'q-alg', date: ago(1, '19:12'), score: 78, integrity: '2 tab switches · 48s away', answers: [0, 2, 0, 0, 3, 1, 3, 1, 0] },
+  { id: 'at2', quizId: 'q-alg', date: ago(5, '16:40'), score: 56, integrity: 'No focus events', answers: [] },
+  { id: 'at3', quizId: 'q-chem', date: ago(1, '20:05'), score: 83, integrity: '1 window switch · 6s away', answers: [0, 1, 1, 2, 1, 1] },
+  { id: 'at4', quizId: 'q-spa', date: ago(2, '11:22'), score: 100, integrity: 'No focus events', answers: [1, 1, 1, 2, 2, 0] },
 ]
-
-export const LINCGO_URL = 'https://example.com/lincgo' // placeholder until Joey confirms the school URL

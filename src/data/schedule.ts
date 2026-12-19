@@ -1,54 +1,60 @@
-import type { DayType, ScheduleBlock } from '../types'
+import type { DayType, Period, Practice } from '../types'
+import { addDays, daysBetween, isWeekend, schoolDay, weekday } from '../lib/dates'
 
-/** Bell times are sample values; the logic pass will load the real bell schedule. */
+/**
+ * Day 1 / Day 2 alternates every school day (Mon–Fri) from this anchor.
+ * SAMPLE ANCHOR, not confirmed: Monday, Jan 4, 2027 is treated as a Day 1.
+ * Holidays aren't modeled yet; the logic pass reads the real rotation.
+ */
+export const ROTATION_ANCHOR = '2027-01-04'
+
+export function dayType(iso: string): DayType | null {
+  if (isWeekend(iso)) return null
+  // Count school days between the anchor and the date.
+  const span = daysBetween(ROTATION_ANCHOR, iso)
+  const step = span >= 0 ? 1 : -1
+  let n = 0
+  let d = ROTATION_ANCHOR
+  for (let i = 0; i !== span; i += step) {
+    d = addDays(d, step)
+    if (!isWeekend(d)) n++
+  }
+  return n % 2 === 0 ? 'Day 1' : 'Day 2'
+}
+
+/** Bell times are sample values until the real bell schedule is loaded. */
 const bells = [
   { start: '08:20', end: '09:50' },
   { start: '09:55', end: '11:25' },
   { start: '12:05', end: '13:35' },
   { start: '13:40', end: '15:10' },
 ]
-const lunch = { start: '11:30', end: '12:00' }
-
-const day1Classes = ['alg', 'eng', 'inv', 'sci']
-const day2Classes = ['ss', 'art', 'spa', 'pe']
-
-export function schoolBlocks(day: DayType): ScheduleBlock[] {
-  const ids = day === 'Day 1' ? day1Classes : day2Classes
-  const blocks: ScheduleBlock[] = ids.map((classId, i) => ({
-    id: `${day}-${classId}`,
-    label: '',
-    start: bells[i].start,
-    end: bells[i].end,
-    kind: 'class',
-    classId,
-  }))
-  blocks.splice(2, 0, { id: `${day}-lunch`, label: 'Lunch', start: lunch.start, end: lunch.end, kind: 'lunch' })
-  return blocks
+const order: Record<DayType, string[]> = {
+  'Day 1': ['alg', 'eng', 'inv', 'sci'],
+  'Day 2': ['ss', 'art', 'spa', 'pe'],
 }
 
-/**
- * Practice: Mon/Tue/Thu evenings with SwimRVA Rapids.
- * 6:45–8:00 PM through Feb 18, 2027, otherwise 6:30–7:45 PM.
- */
-export const PRACTICE_DAYS = [1, 2, 4] // Mon, Tue, Thu
-export const PRACTICE_LATE_UNTIL = '2027-02-18'
+export function periodsFor(day: DayType): Period[] {
+  return order[day].map((classId, i) => ({ period: (day === 'Day 1' ? 1 : 5) + i, classId, ...bells[i] }))
+}
 
-export function practiceFor(dateISO: string): ScheduleBlock | null {
-  const d = new Date(dateISO + 'T12:00:00')
-  if (!PRACTICE_DAYS.includes(d.getDay())) return null
-  const late = dateISO <= PRACTICE_LATE_UNTIL
-  return {
-    id: `practice-${dateISO}`,
-    label: 'Rapids practice',
-    start: late ? '18:45' : '18:30',
-    end: late ? '20:00' : '19:45',
-    kind: 'practice',
-    location: 'SwimRVA-CSAC',
+/** SwimRVA Rapids practice: Mon/Tue/Thu, 6:45–8:00 PM through Feb 18, 2027, otherwise 6:30–7:45 PM. */
+export function practiceOn(iso: string): Practice | null {
+  if (![1, 2, 4].includes(weekday(iso))) return null
+  const late = iso <= '2027-02-18'
+  return { date: iso, start: late ? '18:45' : '18:30', end: late ? '20:00' : '19:45', venue: 'SwimRVA-CSAC' }
+}
+
+/** The k-th upcoming school day (from `from`, inclusive) on which a class meets. */
+export function nextMeeting(classDay: DayType | null, from: string, k = 0): string {
+  let d = schoolDay(from, 0)
+  let seen = 0
+  for (let i = 0; i < 60; i++) {
+    if (!classDay || dayType(d) === classDay) {
+      if (seen === k) return d
+      seen++
+    }
+    d = schoolDay(d, 1)
   }
+  return d
 }
-
-/** Extra items on today's timeline (sample). */
-export const todayExtras: ScheduleBlock[] = [
-  { id: 'x-bus', label: 'Bus', start: '07:48', end: '07:48', kind: 'other' },
-  { id: 'x-bag', label: 'Pack swim bag', start: '17:45', end: '17:45', kind: 'other' },
-]

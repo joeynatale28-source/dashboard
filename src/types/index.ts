@@ -1,54 +1,34 @@
 /**
- * Data model types.
- *
- * These are shaped like the future backend data model so the logic pass can
- * swap the sample files in src/data for real queries without touching the UI.
- * Dates are ISO strings (YYYY-MM-DD or full ISO datetimes, local time).
+ * Data model. Shaped like the future backend so the logic pass can replace
+ * src/data/* with real queries without touching components.
+ * Dates are local ISO strings: "YYYY-MM-DD" or "YYYY-MM-DDTHH:mm".
  */
 
 export type ID = string
-
-/* ---------------------------------- Links --------------------------------- */
-
-export type LinkCategory = 'School' | 'Swim' | 'Apps' | 'Dev'
-
-export interface Link {
-  id: ID
-  title: string
-  url: string | null // null = placeholder tile (e.g. Drive, TBD)
-  description?: string
-  category: LinkCategory
-  /** Key into the icon registry (src/components/ui/BrandIcon.tsx). */
-  icon: string
-  /** Per-icon optical size nudge, 0.7–1.3. */
-  iconScale: number
-  favorite: boolean
-  status?: 'active' | 'coming-soon'
-}
-
-export interface LinkGroup {
-  category: LinkCategory
-  description: string
-  linkIds: ID[]
-}
-
-/* --------------------------------- School --------------------------------- */
-
 export type DayType = 'Day 1' | 'Day 2'
+
+/* ---------------------------------- School --------------------------------- */
 
 export interface ClassInfo {
   id: ID
-  name: string // full name, always displayed in full
-  shortName: string
+  name: string // full name, always shown in full
+  short: string // short label for calendar chips
   teacher: string
   room: string
-  color: string
-  day: DayType | 'Daily'
+  color: string // dot / chip only
+  day: DayType | null // null = Advisory
   period: number | null
 }
 
+export interface Period {
+  period: number
+  classId: ID
+  start: string // "08:20"
+  end: string
+}
+
 export type ItemSource = 'Schoology' | 'Muse' | 'Manual'
-export type SubmissionStatus = 'Submitted' | 'Not submitted' | 'Unknown'
+export type Submission = 'Submitted' | 'Not submitted' | null
 
 export interface Assignment {
   id: ID
@@ -56,56 +36,43 @@ export interface Assignment {
   title: string
   due: string // ISO datetime
   source: ItemSource
-  submission: SubmissionStatus
-  completed: boolean
-  notes?: string
+  submission: Submission
+  done: boolean
 }
 
 export interface Test {
   id: ID
   classId: ID
   title: string
+  short: string // e.g. "Algebra test"
   date: string // ISO datetime
-  source: ItemSource
-  topics: string[]
-  quizId?: ID // practice quiz in Study, when one exists
+  quizId?: ID
 }
 
-export interface ScheduleBlock {
-  id: ID
-  label: string
-  start: string // "08:20"
+export interface Practice {
+  date: string
+  start: string
   end: string
-  kind: 'class' | 'lunch' | 'practice' | 'other'
-  classId?: ID
-  location?: string
+  venue: string
 }
 
-/* ---------------------------------- Swim ---------------------------------- */
+/* ----------------------------------- Swim ---------------------------------- */
 
 export type SwimEvent = '50 Free' | '50 Back' | '50 Fly' | '100 Free'
 
 export interface MeetEvent {
   event: SwimEvent
-  eventNumber: number
-  heat?: number
-  lane?: number
-  seedTime: number | null // seconds
-  seedApproximate?: boolean
+  number: number
 }
 
 export interface Meet {
   id: ID
   name: string
-  date: string // YYYY-MM-DD
-  endDate?: string
+  date: string
   venue: string
-  session: string
   warmUp: string // "7:30 AM"
-  arrival: string
+  arrive: string
   events: MeetEvent[]
-  notes: string[]
-  status: 'upcoming' | 'past'
 }
 
 export interface SwimResult {
@@ -113,22 +80,20 @@ export interface SwimResult {
   meetId: ID
   event: SwimEvent
   date: string
-  time: number // seconds
+  seconds: number
   approximate?: boolean
-  place?: number
 }
 
 export interface BestTime {
   event: SwimEvent
-  time: number
+  seconds: number
   approximate?: boolean
   date: string
   meetId: ID
-  previous: number | null // previous best, for the drop column
-  previousApproximate?: boolean
+  previous: number | null
 }
 
-/* ---------------------------------- Study --------------------------------- */
+/* ----------------------------------- Study --------------------------------- */
 
 export interface QuizStrictness {
   warn_at_events: number
@@ -139,8 +104,8 @@ export interface QuizStrictness {
 
 export interface QuizQuestion {
   prompt: string
-  options: string[]
-  /** Present for the results/review layout only. No grading logic uses it. */
+  options: string[] // 4
+  /** Review layout only. No grading logic reads it. */
   correct_index: number
   explanation: string
 }
@@ -150,49 +115,49 @@ export interface Quiz {
   title: string
   subject: string // full class name
   classId: ID
+  topics: string[]
   strictness: QuizStrictness
   questions: QuizQuestion[]
-  createdBy: 'Muse' | 'Joey'
-  status: 'published' | 'pending-approval'
-}
-
-export interface IntegrityEvent {
-  kind: 'tab-switch' | 'window-blur' | 'copy-attempt'
-  at: string
-  awaySeconds?: number
+  status: 'ready' | 'pending'
 }
 
 export interface QuizAttempt {
   id: ID
   quizId: ID
   date: string
-  scorePercent: number
-  correctCount: number
-  durationSeconds: number
-  integrity: IntegrityEvent[]
-  /** Stored per-question outcome from the sample attempt (display only). */
-  responses: { selectedIndex: number | null; result: 'correct' | 'incorrect' | 'skipped' }[]
+  score: number // percent
+  integrity: string // sample summary, e.g. "2 tab switches · 48s away"
+  /** Sample stored answers for the review layout. null = skipped. */
+  answers: (number | null)[]
 }
 
-/* ---------------------------------- Muse ---------------------------------- */
+/* ----------------------------------- Links --------------------------------- */
 
-export interface DailyMessage {
+export type LinkCategory = 'School' | 'Swim' | 'Apps' | 'Dev'
+
+export interface Link {
   id: ID
-  date: string
-  author: 'Muse'
-  body: string
-  publishedAt: string | null
+  name: string
+  url: string | null // null = not set yet
+  category: LinkCategory
+  icon: string // key in BrandIcon registry
+  scale: number // optical size nudge, 0.8–1.2
+  favorite: boolean
+  comingSoon?: boolean
 }
 
-export type SyncSource = 'Schoology' | 'Calendar' | 'Muse push' | 'Weather' | 'SwimRVA'
+/* ----------------------------------- Muse ---------------------------------- */
+
+export interface WelcomeMessage {
+  date: string
+  body: string
+}
 
 export interface SyncStatus {
-  source: SyncSource
-  state: 'ok' | 'warning' | 'error'
-  lastRun: string // ISO
-  nextRun: string | null
+  label: string
+  state: 'ok' | 'failed'
+  at: string
   detail: string
-  itemsChanged: number
 }
 
 export interface AuditEntry {
@@ -203,82 +168,34 @@ export interface AuditEntry {
   at: string
 }
 
-export interface ApiKey {
-  id: ID
-  label: string
-  masked: string
-  createdAt: string
-  lastUsed: string
-  permissions: { key: string; label: string; enabled: boolean }[]
-}
+/* ----------------------------------- Site ---------------------------------- */
 
-/* ---------------------------------- Site ---------------------------------- */
-
-export type HomeSectionId =
-  | 'today'
-  | 'favorites'
-  | 'week'
-  | 'homework'
-  | 'tests'
-  | 'nextMeet'
-  | 'bestTimes'
-  | 'chart'
-
-export interface HomeSection {
-  id: HomeSectionId
-  label: string
-  column: 'left' | 'center' | 'right'
-  visible: boolean
-}
-
-export interface SiteConfig {
-  siteName: string
-  accent: string
-  radius: number // px
-  iconStyle: 'bare' | 'tile'
-  homeSections: HomeSection[]
-}
-
-export interface VersionSnapshot {
-  id: ID
-  label: string
-  at: string
-  author: 'Joey' | 'Muse'
-  summary: string
-}
+export type HomeBlock = 'today' | 'due' | 'meet' | 'favorites'
 
 export interface CalendarEvent {
   id: ID
-  title: string
-  start: string // ISO datetime or date
-  end?: string
-  allDay?: boolean
-  category: 'school' | 'test' | 'swim' | 'personal'
-  location?: string
-  href?: string
+  label: string // short, fits a chip
+  date: string
+  time?: string // "6:45 PM"
+  color: string
+  to?: string
 }
 
 export interface Weather {
-  tempF: number
-  highF: number
-  lowF: number
-  condition: string
-  clothingHint: string
-  source: string
-  syncedAt: string
-}
-
-export interface DeviceSession {
-  id: ID
-  device: string
-  location: string
-  lastActive: string
-  current: boolean
+  temp: number
+  summary: string
+  hint: string
 }
 
 export interface Passkey {
   id: ID
   name: string
-  createdAt: string
-  lastUsed: string
+  added: string
+}
+
+export interface DeviceSession {
+  id: ID
+  device: string
+  lastActive: string
+  current: boolean
 }

@@ -1,109 +1,56 @@
-import { useId, type ReactNode } from 'react'
-import {
-  siClaude,
-  siDuolingo,
-  siFigma,
-  siGithub,
-  siGmail,
-  siGooglecalendar,
-  siGoogleclassroom,
-  siGoogledrive,
-  siKhanacademy,
-  siNotion,
-  siQuizlet,
-  siSpotify,
-  siYoutube,
-} from 'simple-icons'
-import { usePreview } from '../../state/PreviewState'
+import type { ReactNode } from 'react'
+import { siGithub, siGoogledrive } from 'simple-icons'
 
 /**
- * Monochrome brand marks, all rendered with currentColor at one size.
- * Simple Icons (CC0) where the brand exists there. Brands Simple Icons
- * doesn't carry (Schoology, PowerSchool, Lincgo, Knowt) and Joey's own apps
- * use simple solid glyphs drawn here in the same filled style. Swap in
- * official marks later (homarr-labs/dashboard-icons) without touching callers.
+ * White monochrome brand marks at one optical size (haunt.gg treatment).
+ * Everything renders with currentColor.
+ * - Simple Icons (CC0): GitHub, Google Drive.
+ * - PowerSchool: selfh.st icon set (light variant), recolored to currentColor.
+ * - Daylight and Shelf: redrawn from their own app marks (sun arc, folder).
+ * - Letter, Swim Ahead, team store: simple solid glyphs in the same style.
+ * - Schoology, Knowt, Lincgo: no monochrome mark is published anywhere
+ *   reachable, so they use neutral solid glyphs (cap, cards, link) until
+ *   official marks are added here.
  */
+type Glyph = { title: string; viewBox?: string; body: () => ReactNode }
 
-type Glyph = { title: string; render: () => ReactNode }
-
-const si = (icon: { title: string; path: string }): Glyph => ({
-  title: icon.title,
-  render: () => <path d={icon.path} />,
-})
-
-function Monogram({ letter, shape }: { letter: string; shape: 'circle' | 'square' }) {
-  const id = useId().replace(/:/g, '')
-  return (
-    <>
-      <defs>
-        <mask id={id}>
-          <rect width="24" height="24" fill="#fff" />
-          <text
-            x="12"
-            y="16.6"
-            textAnchor="middle"
-            fontSize="13.5"
-            fontWeight="700"
-            fontFamily="Inter Variable, ui-sans-serif, system-ui, sans-serif"
-            fill="#000"
-          >
-            {letter}
-          </text>
-        </mask>
-      </defs>
-      {shape === 'circle' ? (
-        <circle cx="12" cy="12" r="11" mask={`url(#${id})`} />
-      ) : (
-        <rect x="1.5" y="1.5" width="21" height="21" rx="5.5" mask={`url(#${id})`} />
-      )}
-    </>
-  )
-}
-
-const monogram = (title: string, letter: string, shape: 'circle' | 'square'): Glyph => ({
-  title,
-  render: () => <Monogram letter={letter} shape={shape} />,
-})
+const si = (i: { title: string; path: string }): Glyph => ({ title: i.title, body: () => <path d={i.path} /> })
 
 export const brandIcons: Record<string, Glyph> = {
-  schoology: monogram('Schoology', 'S', 'circle'),
-  powerschool: monogram('PowerSchool', 'P', 'square'),
-  lincgo: monogram('Lincgo', 'L', 'square'),
-  knowt: monogram('Knowt', 'K', 'circle'),
-  daylight: {
-    title: 'Daylight',
-    render: () => (
-      <>
-        <circle cx="12" cy="12" r="5" />
-        {Array.from({ length: 8 }).map((_, i) => (
-          <rect key={i} x="11" y="0.8" width="2" height="4.2" rx="1" transform={`rotate(${i * 45} 12 12)`} />
-        ))}
-      </>
+  github: si(siGithub),
+  drive: si(siGoogledrive),
+  powerschool: {
+    title: 'PowerSchool',
+    viewBox: '0 0 512 512',
+    body: () => (
+      <><path d="M184.5 0c-5.9 0-10.6 4.7-10.6 10.4v480.7h-33.8V10.5c0-5.8-4.7-10.4-10.6-10.4H74.6C68.8 0 64 4.7 64 10.5v491.1c0 5.8 4.8 10.4 10.6 10.4c5.9 0 10.6-4.7 10.6-10.4V20.9h33.6v480.7c0 5.8 4.8 10.4 10.6 10.4h55c5.9 0 10.6-4.7 10.6-10.4V20.9h40.5c112.6 0 191.2 67.5 191.2 164.1c0 93-73.7 158.9-180.6 163v-31.4c82.7-4.3 141.6-58.4 141.6-132c0-77.8-62.6-132.2-152.2-132.2c-2.8 0-5.5 1.1-7.5 3.1s-3.1 4.6-3.1 7.4l.1 54.5c0 5.8 4.8 10.4 10.6 10.4c33.6 0 67.6 17.6 67.6 56.8c0 33.4-27.8 56.8-67.6 56.8c-5.9 0-10.6 4.7-10.6 10.4c0 5.8 4.8 10.4 10.6 10.4c51.4 0 88.8-32.7 88.8-77.7c0-42.6-31.6-73.2-78.2-77.2V73.5c71.4 4 120.3 48.5 120.3 111c0 65.5-53.8 111.3-130.9 111.3c-5.9 0-10.6 4.7-10.6 10.4v52.2c0 5.8 4.8 10.4 10.6 10.4C358.7 369.1 448 291.7 448 185C448 76.1 360.6 0 235.6 0z" /></>
     ),
   },
-  letter: {
-    title: 'Letter',
-    render: () => (
-      <path
-        fillRule="evenodd"
-        d="M5 4h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Zm.9 3.2a1 1 0 0 0-1.2 1.6l6.1 4.6a2 2 0 0 0 2.4 0l6.1-4.6a1 1 0 0 0-1.2-1.6L12 11.8 5.9 7.2Z"
-      />
+  daylight: {
+    title: 'Daylight',
+    body: () => (
+      <>
+        <path d="M5 15.5a7 7 0 0 1 14 0Z" />
+        <rect x="1.5" y="17.25" width="21" height="1.9" rx="0.95" />
+      </>
     ),
   },
   shelf: {
     title: 'Shelf',
-    render: () => (
-      <>
-        <rect x="2" y="19" width="20" height="2.4" rx="1.2" />
-        <rect x="3.5" y="5" width="3.6" height="13" rx="1" />
-        <rect x="8.2" y="3" width="3.6" height="15" rx="1" />
-        <rect x="13.4" y="6.4" width="3.6" height="11.6" rx="1" transform="rotate(-12 15.2 12.2)" />
-      </>
+    body: () => <path d="M2.5 7.2A2.7 2.7 0 0 1 5.2 4.5h4.1c.7 0 1.3.3 1.8.8l1.3 1.4h6.4a2.7 2.7 0 0 1 2.7 2.7v8.4a2.7 2.7 0 0 1-2.7 2.7H5.2a2.7 2.7 0 0 1-2.7-2.7Z" />,
+  },
+  letter: {
+    title: 'Letter',
+    body: () => (
+      <path
+        fillRule="evenodd"
+        d="M5 4.5h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Zm.8 3.1a1 1 0 0 0-1.1 1.6l6.1 4.4a2 2 0 0 0 2.4 0l6.1-4.4a1 1 0 1 0-1.2-1.6L12 12l-6.2-4.4Z"
+      />
     ),
   },
   swimahead: {
     title: 'Swim Ahead',
-    render: () => (
+    body: () => (
       <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
         <path d="M2 9.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
         <path d="M2 16.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2" />
@@ -112,73 +59,59 @@ export const brandIcons: Record<string, Glyph> = {
   },
   store: {
     title: 'Team store',
-    render: () => (
-      <path
-        fillRule="evenodd"
-        d="M8 7V6a4 4 0 1 1 8 0v1h2.6a1.5 1.5 0 0 1 1.5 1.4l.8 11.5A2 2 0 0 1 18.9 22H5.1a2 2 0 0 1-2-2.1l.8-11.5A1.5 1.5 0 0 1 5.4 7H8Zm2 0h4V6a2 2 0 1 0-4 0v1Z"
-      />
+    body: () => (
+      <path fillRule="evenodd" d="M8 7V6a4 4 0 1 1 8 0v1h2.6a1.5 1.5 0 0 1 1.5 1.4l.8 11.5A2 2 0 0 1 18.9 22H5.1a2 2 0 0 1-2-2.1l.8-11.5A1.5 1.5 0 0 1 5.4 7H8Zm2 0h4V6a2 2 0 1 0-4 0v1Z" />
     ),
   },
-  drive: si(siGoogledrive),
-  github: si(siGithub),
-  claude: si(siClaude),
-  googlecalendar: si(siGooglecalendar),
-  gmail: si(siGmail),
-  classroom: si(siGoogleclassroom),
-  quizlet: si(siQuizlet),
-  khan: si(siKhanacademy),
-  duolingo: si(siDuolingo),
-  notion: si(siNotion),
-  figma: si(siFigma),
-  youtube: si(siYoutube),
-  spotify: si(siSpotify),
+  schoology: {
+    title: 'Schoology',
+    body: () => (
+      <>
+        <path d="M12 3.2 1.5 8.4 12 13.6l10.5-5.2Z" />
+        <path d="M5.5 11.9v4.3c0 1.7 2.9 3.6 6.5 3.6s6.5-1.9 6.5-3.6v-4.3L12 15.1Z" />
+      </>
+    ),
+  },
+  knowt: {
+    title: 'Knowt',
+    body: () => (
+      <>
+        <rect x="6.5" y="2.5" width="15" height="12" rx="2.6" opacity="0.55" />
+        <rect x="2.5" y="7.5" width="15" height="13" rx="2.6" />
+      </>
+    ),
+  },
+  lincgo: {
+    title: 'Lincgo',
+    body: () => (
+      <g fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+        <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+        <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+      </g>
+    ),
+  },
 }
 
-export const brandIconKeys = Object.keys(brandIcons)
+export const iconKeys = Object.keys(brandIcons)
 
-interface Props {
-  icon: string
-  size?: number
-  scale?: number
-  className?: string
-  /** Force tile/bare; defaults to the site's icon style. */
-  variant?: 'bare' | 'tile'
-}
-
-export function BrandIcon({ icon, size = 20, scale = 1, className = '', variant }: Props) {
-  const { site } = usePreview()
-  const glyph = brandIcons[icon] ?? brandIcons.lincgo
-  const style = variant ?? site.iconStyle
-  const inner = size * scale
-  const svg = (
-    <svg
-      role="img"
-      aria-label={glyph.title}
-      viewBox="0 0 24 24"
-      width={inner}
-      height={inner}
-      fill="currentColor"
-      className="shrink-0"
-    >
-      {glyph.render()}
+export function BrandIcon({ icon, size = 22, scale = 1 }: { icon: string; size?: number; scale?: number }) {
+  const g = brandIcons[icon] ?? brandIcons.lincgo
+  const s = size * scale
+  return (
+    <svg role="img" aria-label={g.title} viewBox={g.viewBox ?? '0 0 24 24'} width={s} height={s} fill="currentColor" className="shrink-0">
+      {g.body()}
     </svg>
   )
-  if (style === 'tile') {
-    return (
-      <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-inner border border-line-strong bg-raised text-fg ${className}`}
-        style={{ width: size * 1.9, height: size * 1.9 }}
-      >
-        {svg}
-      </span>
-    )
-  }
+}
+
+/** Neutral tile holding a white icon, for link grids. */
+export function IconTile({ icon, scale = 1, size = 52 }: { icon: string; scale?: number; size?: number }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center text-fg ${className}`}
-      style={{ width: size, height: size }}
+      className="inline-grid shrink-0 place-items-center text-ink"
+      style={{ width: size, height: size, borderRadius: 14, background: 'var(--tile)', border: '1px solid var(--line)' }}
     >
-      {svg}
+      <BrandIcon icon={icon} size={size * 0.46} scale={scale} />
     </span>
   )
 }

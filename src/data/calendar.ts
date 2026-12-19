@@ -1,40 +1,32 @@
 import type { CalendarEvent } from '../types'
+import { addDays, dayOf, fmt, toISO } from '../lib/dates'
 import { assignments, tests } from './school'
-import { meets } from './swim'
-import { practiceFor } from './schedule'
-import { classById } from './classes'
+import { pastMeets, upcomingMeets } from './swim'
+import { practiceOn } from './schedule'
+import { classes } from './classes'
+import { TODAY } from './today'
 
-/** Personal sample events. */
-const personal: CalendarEvent[] = [
-  { id: 'p-1', title: 'Orthodontist', start: '2027-01-13T16:00:00', end: '2027-01-13T16:45:00', category: 'personal', location: 'Short Pump' },
-  { id: 'p-2', title: 'MLK Day, no school', start: '2027-01-18', allDay: true, category: 'school' },
-  { id: 'p-3', title: 'Grandma’s birthday dinner', start: '2027-01-23T18:00:00', category: 'personal' },
-  { id: 'p-4', title: 'Teacher workday, no school', start: '2027-01-25', allDay: true, category: 'school' },
-  { id: 'p-5', title: 'Movie night with Leo', start: '2027-01-09T19:00:00', category: 'personal' },
-  { id: 'p-6', title: 'Science Museum field trip', start: '2027-01-21T08:30:00', end: '2027-01-21T14:30:00', category: 'school' },
-  { id: 'p-7', title: 'Report cards posted', start: '2027-01-29', allDay: true, category: 'school' },
-]
+const colorOf = (id: string) => classes.find((c) => c.id === id)?.color ?? '#8C8C8C'
+const SWIM = '#0891B2'
 
-function practices(): CalendarEvent[] {
+/** Calendar events built from the same sample data the other pages use. */
+export function eventsBetween(start: string, end: string): CalendarEvent[] {
   const out: CalendarEvent[] = []
-  for (let day = 1; day <= 31; day++) {
-    const iso = `2027-01-${String(day).padStart(2, '0')}`
-    const p = practiceFor(iso)
-    if (p) out.push({ id: p.id, title: 'Rapids practice', start: `${iso}T${p.start}:00`, end: `${iso}T${p.end}:00`, category: 'swim', location: p.location, href: '/swim' })
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    const p = practiceOn(d)
+    if (p) out.push({ id: `p-${d}`, label: 'Practice', date: d, time: fmt.clock(p.start), color: SWIM, to: '/swim' })
   }
-  return out
+  tests.forEach((t) => {
+    const c = classes.find((x) => x.id === t.classId)!
+    out.push({ id: t.id, label: t.short, date: dayOf(t.date), time: fmt.time(t.date), color: c.color, to: '/school' })
+  })
+  assignments.forEach((a) => {
+    const c = classes.find((x) => x.id === a.classId)!
+    out.push({ id: a.id, label: `${c.short} due`, date: dayOf(a.due), color: colorOf(a.classId), to: '/school' })
+  })
+  ;[...upcomingMeets, ...pastMeets].forEach((m) => out.push({ id: m.id, label: 'Swim meet', date: m.date, time: m.warmUp, color: SWIM, to: '/swim' }))
+  return out.filter((e) => e.date >= start && e.date <= end)
 }
 
-export const calendarEvents: CalendarEvent[] = [
-  ...assignments
-    .filter((a) => a.due >= '2027-01-01')
-    .map<CalendarEvent>((a) => ({ id: `cal-${a.id}`, title: `${classById(a.classId).shortName}: ${a.title}`, start: a.due, category: 'school', href: '/school' })),
-  ...tests.map<CalendarEvent>((t) => ({ id: `cal-${t.id}`, title: `Test · ${classById(t.classId).name}`, start: t.date, category: 'test', href: '/school' })),
-  ...meets
-    .filter((m) => m.date >= '2027-01-01')
-    .map<CalendarEvent>((m) => ({ id: `cal-${m.id}`, title: m.name, start: m.date, allDay: true, category: 'swim', location: m.venue, href: '/swim' })),
-  ...practices(),
-  ...personal,
-]
-
-export const calendarSync = { source: 'Daylight', syncedAt: '2027-01-04T05:30:00' }
+export const DAYLIGHT_URL = 'https://joeynatale28-source.github.io/daylight/'
+export const thisMonth = () => toISO(new Date(`${TODAY}T12:00`)).slice(0, 7)

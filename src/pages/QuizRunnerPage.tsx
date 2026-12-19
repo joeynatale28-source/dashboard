@@ -1,118 +1,132 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check, CircleSlash, FileQuestion, RotateCcw, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, FileQuestion, X } from 'lucide-react'
 import { attempts, quizzes } from '../data/quizzes'
-import { classById } from '../data/classes'
-import { Badge, Button, ClassDot, cx, EmptyState, LinkButton } from '../components/ui/primitives'
-import { formatDuration, integritySummary } from '../lib/study'
+import { useStore } from '../state/store'
+import { cx, Dot, Empty } from '../components/ui/ui'
 
 /**
- * Chrome-less, presentational quiz runner. Selections are local state only.
- * No grading, no timers, no fullscreen lock, no focus tracking: the results
- * screen shows the stored sample attempt.
+ * Chrome-less, presentational runner. Selections are local state only:
+ * no grading, no timers, no focus tracking, no fullscreen. The finish screen
+ * shows the stored sample attempt.
  */
 export default function QuizRunnerPage() {
   const { id } = useParams()
+  const nav = useNavigate()
+  const { classOf } = useStore()
   const quiz = quizzes.find((q) => q.id === id)
-  const [index, setIndex] = useState(0)
-  const [selected, setSelected] = useState<Record<number, number>>({})
+  const [i, setI] = useState(0)
+  const [picked, setPicked] = useState<Record<number, number | null>>({})
   const [finished, setFinished] = useState(false)
+
+  useEffect(() => {
+    document.title = `${quiz ? quiz.title : 'Quiz'} · Dashboard`
+  }, [quiz])
 
   if (!quiz) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-bg px-4">
-        <EmptyState icon={FileQuestion} title="Quiz not found" body="It may have been removed or not approved yet." action={<LinkButton to="/study">Back to Study</LinkButton>} />
+      <div className="grid min-h-dvh place-items-center bg-bg px-6">
+        <Empty icon={FileQuestion} title="Quiz not found" action={<Link to="/study" className="btn">Back to Study</Link>} />
       </div>
     )
   }
 
-  const q = quiz.questions[index]
-  const total = quiz.questions.length
-  const isLast = index === total - 1
-  const c = classById(quiz.classId)
+  const n = quiz.questions.length
+  const q = quiz.questions[i]
+  const answered = picked[i] !== undefined && picked[i] !== null
+  const last = i === n - 1
+  const advance = () => (last ? setFinished(true) : setI(i + 1))
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
-      <header className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4">
-          <Link to="/study" aria-label="Exit quiz" className="-ml-2 inline-flex size-9 items-center justify-center rounded-inner text-muted hover:bg-hover hover:text-fg">
-            <X className="size-4" />
-          </Link>
+      <header className="sticky top-0 z-10 bg-bg">
+        <div className="mx-auto flex h-16 max-w-[720px] items-center gap-3 px-5">
+          <button className="icon-btn -ml-2" aria-label="Exit quiz" onClick={() => nav('/study')}>
+            <X size={20} strokeWidth={1.75} />
+          </button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium">{quiz.title}</p>
-            <p className="flex items-center gap-1.5 truncate text-[11px] text-faint">
-              <ClassDot color={c.color} className="size-1.5" /> {quiz.subject}
-            </p>
+            <p className="text-[14.5px] font-medium leading-tight">{quiz.title}</p>
+            <p className="t-meta flex items-center gap-1.5"><Dot color={classOf(quiz.classId).color} className="!size-1.5" /> {quiz.subject}</p>
           </div>
-          {!finished && <span className="text-[12px] text-muted num">{index + 1} of {total}</span>}
+          {!finished && <span className="num t-sub">{i + 1} of {n}</span>}
         </div>
-        <div className="h-0.5 bg-line">
-          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${finished ? 100 : ((index + 1) / total) * 100}%` }} />
+        <div className="h-[3px] bg-[var(--fill)]">
+          <div className="ease h-full bg-[var(--ink)] transition-[width]" style={{ width: `${finished ? 100 : ((i + 1) / n) * 100}%` }} />
         </div>
       </header>
 
       {finished ? (
-        <Results quizId={quiz.id} onRestart={() => { setFinished(false); setIndex(0); setSelected({}) }} />
+        <Results quizId={quiz.id} answeredNow={Object.values(picked).filter((v) => v !== null && v !== undefined).length} onRestart={() => { setFinished(false); setI(0); setPicked({}) }} />
       ) : (
         <>
-          <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-36 sm:pt-14">
-            <div className="mb-6 flex gap-1" aria-hidden>
-              {quiz.questions.map((_, i) => (
-                <span key={i} className={cx('h-1 flex-1 rounded-full', i < index ? 'bg-muted' : i === index ? 'bg-fg' : 'bg-line-strong')} />
-              ))}
-            </div>
-            <p className="text-[12px] font-medium text-faint">Question {index + 1}</p>
-            <h1 className="mt-2 text-[20px] leading-snug font-medium tracking-tight sm:text-[24px]">{q.prompt}</h1>
-            <div role="radiogroup" aria-label="Answers" className="mt-8 space-y-2.5">
-              {q.options.map((opt, i) => {
-                const on = selected[index] === i
+          <main className="view mx-auto w-full max-w-[720px] flex-1 px-5 pt-10 pb-44" key={i}>
+            <p className="t-label">Question {i + 1}</p>
+            <h1 className="mt-2 text-[22px] leading-snug font-semibold tracking-[-0.02em]">{q.prompt}</h1>
+            <div className="mt-7 space-y-2.5" role="radiogroup" aria-label="Answers">
+              {q.options.map((o, k) => {
+                const on = picked[i] === k
                 return (
                   <button
-                    key={i}
+                    key={k}
                     role="radio"
                     aria-checked={on}
-                    onClick={() => setSelected((s) => ({ ...s, [index]: i }))}
-                    className={cx(
-                      'flex w-full items-center gap-4 rounded-card border px-4 py-4 text-left transition-colors',
-                      on ? 'border-accent bg-[color-mix(in_oklab,var(--accent)_10%,var(--surface))]' : 'border-line bg-surface hover:border-line-strong hover:bg-raised',
-                    )}
+                    onClick={() => setPicked((p) => ({ ...p, [i]: k }))}
+                    className={cx('ease flex min-h-14 w-full items-center gap-4 rounded-[12px] border px-4 py-3 text-left transition-colors', on ? 'border-[var(--ink)] bg-[var(--sel)]' : 'border-line bg-panel hover:bg-[var(--hover)]')}
                   >
-                    <span
-                      className={cx(
-                        'inline-flex size-7 shrink-0 items-center justify-center rounded-full border text-[12px] font-semibold',
-                        on ? 'border-accent bg-accent text-[var(--accent-contrast)]' : 'border-line-strong text-muted',
-                      )}
-                    >
-                      {String.fromCharCode(65 + i)}
+                    <span className={cx('grid size-8 shrink-0 place-items-center rounded-full text-[13.5px] font-semibold', on ? 'bg-[var(--pill-bg)] text-[var(--pill-ink)]' : 'bg-[var(--fill)] text-ink2')}>
+                      {String.fromCharCode(65 + k)}
                     </span>
-                    <span className="text-[15px] leading-snug sm:text-[16px]">{opt}</span>
+                    <span className="text-[16px] leading-snug">{o}</span>
                   </button>
                 )
               })}
             </div>
           </main>
-          <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-            <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-              <Button
-                icon={ArrowLeft}
-                variant="ghost"
-                disabled={index === 0 || !quiz.strictness.allow_back}
-                title={!quiz.strictness.allow_back ? 'Going back is off for this quiz' : undefined}
-                onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                className="h-11"
-              >
-                Back
-              </Button>
-              <span className="flex-1 text-center text-[11.5px] text-faint">{!quiz.strictness.allow_back && 'Back is off for this quiz'}</span>
-              {isLast ? (
-                <Button variant="primary" icon={Check} onClick={() => setFinished(true)} className="h-11 px-5">
-                  Finish
-                </Button>
-              ) : (
-                <Button variant="primary" onClick={() => setIndex((i) => Math.min(total - 1, i + 1))} className="h-11 px-5">
-                  Next <ArrowRight className="size-4" />
-                </Button>
-              )}
+
+          <footer className="fixed inset-x-0 bottom-0 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto max-w-[720px] px-5 pt-3 pb-4">
+              <div className="mb-3 flex flex-wrap justify-center gap-1.5" aria-label="Questions">
+                {quiz.questions.map((_, k) => {
+                  const state = picked[k] === null ? 'skipped' : picked[k] !== undefined ? 'answered' : 'open'
+                  return (
+                    <button
+                      key={k}
+                      onClick={() => setI(k)}
+                      aria-label={`Question ${k + 1}, ${state}`}
+                      aria-current={k === i}
+                      className="grid size-7 place-items-center rounded-full"
+                    >
+                      <span
+                        className={cx(
+                          'block size-2.5 rounded-full',
+                          state === 'answered' && 'bg-[var(--ink)]',
+                          state === 'skipped' && 'border border-[var(--ink3)]',
+                          state === 'open' && 'bg-[var(--line2)]',
+                          k === i && 'ring-2 ring-[var(--ink2)] ring-offset-2 ring-offset-[var(--bg)]',
+                        )}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="flex items-center gap-2">
+                {i > 0 ? (
+                  <button className="btn" onClick={() => setI(i - 1)}>
+                    <ArrowLeft size={16} strokeWidth={1.75} /> Back
+                  </button>
+                ) : (
+                  <Link to="/study" className="btn ghost">Exit</Link>
+                )}
+                <span className="flex-1" />
+                {!answered && (
+                  <button className="btn ghost" onClick={() => { setPicked((p) => ({ ...p, [i]: null })); advance() }}>
+                    Skip
+                  </button>
+                )}
+                <button className="btn primary" disabled={!answered} onClick={advance}>
+                  {last ? 'Finish' : 'Next'}
+                </button>
+              </div>
             </div>
           </footer>
         </>
@@ -121,74 +135,37 @@ export default function QuizRunnerPage() {
   )
 }
 
-function Results({ quizId, onRestart }: { quizId: string; onRestart: () => void }) {
+function Results({ quizId, answeredNow, onRestart }: { quizId: string; answeredNow: number; onRestart: () => void }) {
   const quiz = quizzes.find((q) => q.id === quizId)!
-  const sample = attempts.filter((a) => a.quizId === quizId && a.responses.length > 0).sort((a, b) => b.date.localeCompare(a.date))[0]
-
+  const sample = attempts.filter((a) => a.quizId === quizId && a.answers.length > 0).sort((a, b) => b.date.localeCompare(a.date))[0]
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
-      <div className="rounded-card border border-line bg-surface p-6 text-center">
-        <p className="text-[12px] font-medium text-faint">Sample result</p>
-        {sample ? (
-          <>
-            <p className="mt-2 text-[56px] leading-none font-semibold tracking-tight num">{sample.scorePercent}%</p>
-            <p className="mt-2 text-[13px] text-muted num">
-              {sample.correctCount} of {quiz.questions.length} correct · {formatDuration(sample.durationSeconds)}
-            </p>
-            <div className="mt-3 flex justify-center">
-              <Badge>{integritySummary(sample.integrity)}</Badge>
-            </div>
-          </>
-        ) : (
-          <p className="mt-2 text-[15px] text-muted">No sample attempt for this quiz yet.</p>
-        )}
-        <p className="mt-4 text-[11.5px] text-faint">Layout preview. Scoring arrives with the logic pass, so this is the stored sample attempt, not this run.</p>
-        <div className="mt-5 flex justify-center gap-2">
-          <Button icon={RotateCcw} onClick={onRestart}>Try again</Button>
-          <LinkButton to="/study" variant="primary">Done</LinkButton>
-        </div>
+    <main className="view mx-auto w-full max-w-[720px] px-5 py-12">
+      <p className="t-label">Sample result</p>
+      <p className="num mt-1 text-[48px] leading-none font-semibold tracking-[-0.03em]">{sample ? `${sample.score}%` : '—'}</p>
+      <p className="t-sub mt-2">
+        You answered {answeredNow} of {quiz.questions.length} this run. Scoring arrives with the logic pass, so the score shown is a stored sample attempt.
+      </p>
+      <div className="mt-6 flex gap-2">
+        <button className="btn" onClick={onRestart}>Try again</button>
+        <Link to="/study" className="btn primary">Done</Link>
       </div>
 
-      <h2 className="mt-10 mb-3 text-[13px] font-semibold">Review</h2>
-      <ol className="space-y-3">
-        {quiz.questions.map((q, i) => {
-          const r = sample?.responses[i]
+      <h2 className="t-section mt-12 mb-2">Review</h2>
+      <div className="divide-y divide-line">
+        {quiz.questions.map((q, k) => {
+          const a = sample?.answers[k]
           return (
-            <li key={i} className="rounded-card border border-line bg-surface p-4">
-              <div className="flex items-start gap-3">
-                <span
-                  className={cx(
-                    'mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full',
-                    r?.result === 'correct' && 'bg-[color-mix(in_oklab,var(--success)_16%,transparent)] text-success',
-                    r?.result === 'incorrect' && 'bg-[color-mix(in_oklab,var(--danger)_16%,transparent)] text-danger',
-                    (!r || r.result === 'skipped') && 'bg-raised text-faint',
-                  )}
-                  aria-label={r?.result ?? 'not answered'}
-                >
-                  {r?.result === 'correct' ? <Check className="size-3.5" /> : r?.result === 'incorrect' ? <X className="size-3.5" /> : <CircleSlash className="size-3.5" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[14px] leading-snug">
-                    <span className="mr-1.5 text-faint num">{i + 1}.</span>
-                    {q.prompt}
-                  </p>
-                  <div className="mt-2.5 space-y-1 text-[13px]">
-                    {r && r.selectedIndex !== null && r.result === 'incorrect' && (
-                      <p className="text-muted">
-                        <span className="text-faint">Your answer:</span> <span className="text-danger">{q.options[r.selectedIndex]}</span>
-                      </p>
-                    )}
-                    <p className="text-muted">
-                      <span className="text-faint">Answer:</span> <span className="text-fg">{q.options[q.correct_index]}</span>
-                    </p>
-                  </div>
-                  <p className="mt-2.5 rounded-inner bg-raised px-3 py-2 text-[12.5px] leading-relaxed text-muted">{q.explanation}</p>
-                </div>
+            <div key={k} className="py-5">
+              <p className="text-[15px] leading-snug"><span className="num mr-2 text-ink3">{k + 1}.</span>{q.prompt}</p>
+              <div className="t-sub mt-2 space-y-0.5">
+                {a !== undefined && <p>Sample answer: <span className="text-ink">{a === null ? 'Skipped' : q.options[a]}</span></p>}
+                <p>Answer: <span className="text-ink">{q.options[q.correct_index]}</span></p>
               </div>
-            </li>
+              <p className="t-sub mt-2">{q.explanation}</p>
+            </div>
           )
         })}
-      </ol>
+      </div>
     </main>
   )
 }

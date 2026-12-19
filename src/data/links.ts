@@ -1,27 +1,21 @@
-import type { Link, LinkGroup } from '../types'
+import type { Link } from '../types'
 
 /**
- * Placeholder URLs (example.com) are used wherever the real address isn't
- * confirmed yet. Links always open in a new tab and are never iframed.
+ * url: null means the address hasn't been set yet (shown as "Link not set").
+ * Joey's own apps use their live GitHub Pages addresses.
  */
 export const links: Link[] = [
-  { id: 'l-schoology', title: 'Schoology', url: 'https://app.schoology.com', description: 'Classes and assignments', category: 'School', icon: 'schoology', iconScale: 1, favorite: true },
-  { id: 'l-powerschool', title: 'PowerSchool', url: 'https://example.com/powerschool', description: 'Grades and attendance', category: 'School', icon: 'powerschool', iconScale: 1, favorite: false },
-  { id: 'l-lincgo', title: 'Lincgo', url: 'https://example.com/lincgo', description: 'Required school tool', category: 'School', icon: 'lincgo', iconScale: 1, favorite: false },
-  { id: 'l-knowt', title: 'Knowt', url: 'https://knowt.com', description: 'Flashcards and notes', category: 'School', icon: 'knowt', iconScale: 1, favorite: true },
-  { id: 'l-swimahead', title: 'Swim Ahead', url: 'https://example.com/swim-ahead', description: 'Times, splits, analytics', category: 'Swim', icon: 'swimahead', iconScale: 1.05, favorite: true },
-  { id: 'l-store', title: 'SwimRVA team store', url: 'https://example.com/swimrva-store', description: 'Caps, suits, team gear', category: 'Swim', icon: 'store', iconScale: 0.95, favorite: false },
-  { id: 'l-daylight', title: 'Daylight', url: 'https://example.com/daylight', description: 'Calendar', category: 'Apps', icon: 'daylight', iconScale: 1, favorite: true },
-  { id: 'l-letter', title: 'Letter', url: 'https://example.com/letter', description: 'Email', category: 'Apps', icon: 'letter', iconScale: 0.95, favorite: true },
-  { id: 'l-shelf', title: 'Shelf', url: 'https://example.com/shelf', description: 'Drive and photos', category: 'Apps', icon: 'shelf', iconScale: 1, favorite: false },
-  { id: 'l-drive', title: 'Drive', url: null, description: 'Coming soon', category: 'Apps', icon: 'drive', iconScale: 1, favorite: false, status: 'coming-soon' },
-  { id: 'l-github', title: 'GitHub', url: 'https://github.com', description: 'Code and repos', category: 'Dev', icon: 'github', iconScale: 1, favorite: true },
-  { id: 'l-claude', title: 'Claude', url: 'https://claude.ai', description: 'Building with Claude', category: 'Dev', icon: 'claude', iconScale: 1, favorite: false },
+  { id: 'schoology', name: 'Schoology', url: 'https://app.schoology.com', category: 'School', icon: 'schoology', scale: 1, favorite: true },
+  { id: 'powerschool', name: 'PowerSchool', url: null, category: 'School', icon: 'powerschool', scale: 1, favorite: false },
+  { id: 'lincgo', name: 'Lincgo', url: null, category: 'School', icon: 'lincgo', scale: 1, favorite: false },
+  { id: 'knowt', name: 'Knowt', url: 'https://knowt.com', category: 'School', icon: 'knowt', scale: 1, favorite: true },
+  { id: 'swimahead', name: 'Swim Ahead', url: null, category: 'Swim', icon: 'swimahead', scale: 1, favorite: true },
+  { id: 'store', name: 'SwimRVA team store', url: null, category: 'Swim', icon: 'store', scale: 0.95, favorite: false },
+  { id: 'daylight', name: 'Daylight', url: 'https://joeynatale28-source.github.io/daylight/', category: 'Apps', icon: 'daylight', scale: 1.05, favorite: true },
+  { id: 'letter', name: 'Letter', url: 'https://joeynatale28-source.github.io/letter/', category: 'Apps', icon: 'letter', scale: 0.95, favorite: true },
+  { id: 'shelf', name: 'Shelf', url: 'https://joeynatale28-source.github.io/shelf/', category: 'Apps', icon: 'shelf', scale: 0.95, favorite: false },
+  { id: 'drive', name: 'Drive', url: null, category: 'Apps', icon: 'drive', scale: 1, favorite: false, comingSoon: true },
+  { id: 'github', name: 'GitHub', url: 'https://github.com/joeynatale28-source', category: 'Dev', icon: 'github', scale: 1, favorite: true },
 ]
 
-export const linkGroups: LinkGroup[] = [
-  { category: 'School', description: 'Class tools', linkIds: ['l-schoology', 'l-powerschool', 'l-lincgo', 'l-knowt'] },
-  { category: 'Swim', description: 'Team and times', linkIds: ['l-swimahead', 'l-store'] },
-  { category: 'Apps', description: 'Things you built', linkIds: ['l-daylight', 'l-letter', 'l-shelf', 'l-drive'] },
-  { category: 'Dev', description: 'Building', linkIds: ['l-github', 'l-claude'] },
-]
+export const categories = ['School', 'Swim', 'Apps', 'Dev'] as const
