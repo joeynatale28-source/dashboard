@@ -80,7 +80,9 @@ export function CommandPalette() {
     return items.filter((i) => words.every((w) => i.keywords.toLowerCase().includes(w) || i.label.toLowerCase().includes(w))).slice(0, 40)
   }, [q, items, links])
 
-  useEffect(() => setActive(0), [q])
+  useEffect(() => {
+    setActive(0)
+  }, [q])
   useEffect(() => {
     if (open) {
       setQ('')

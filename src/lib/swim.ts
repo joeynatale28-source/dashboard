@@ -14,6 +14,6 @@ export function formatSwimTime(seconds: number, approximate = false): string {
 export function formatDrop(current: number, previous: number | null, approximate = false): string {
   if (previous == null) return '—'
   const d = previous - current
-  if (approximate) return `~−${Math.round(d)}s`
+  if (approximate) return `≈ −${d.toFixed(1)}`
   return `−${d.toFixed(2)}`
 }

@@ -133,7 +133,9 @@ function Sidebar() {
 function BottomTabs() {
   const [more, setMore] = useState(false)
   const loc = useLocation()
-  useEffect(() => setMore(false), [loc.pathname])
+  useEffect(() => {
+    setMore(false)
+  }, [loc.pathname])
   const tabs = navItems.filter((n) => phoneTabs.includes(n.to))
   const rest = navItems.filter((n) => !phoneTabs.includes(n.to))
   const moreActive = rest.some((n) => loc.pathname.startsWith(n.to))
@@ -226,7 +228,9 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [paletteOpen, setPaletteOpen])
 
-  useEffect(() => window.scrollTo(0, 0), [loc.pathname])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [loc.pathname])
 
   return (
     <div className="flex min-h-dvh bg-bg">

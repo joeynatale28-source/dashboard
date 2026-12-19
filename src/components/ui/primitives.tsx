@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { Link as RouterLink } from 'react-router-dom'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, Check, ChevronRight, RefreshCw, X, type LucideIcon } from 'lucide-react'
 import type { ItemSource, SubmissionStatus } from '../../types'
 
@@ -11,45 +11,51 @@ export function Card({
   children,
   className,
   to,
-  as = 'section',
+  label,
 }: {
   children: ReactNode
   className?: string
+  /** Clicking empty space in the card goes here. Inner links/buttons keep their own behavior. */
   to?: string
-  as?: 'section' | 'div'
+  label?: string
 }) {
+  const navigate = useNavigate()
   const base = cx('rounded-card border border-line bg-surface', className)
-  if (to) {
-    // The whole card is a link target; inner controls stop propagation.
-    return (
-      <RouterLink
-        to={to}
-        className={cx(base, 'group block transition-colors hover:border-line-strong hover:bg-[color-mix(in_oklab,var(--surface)_70%,var(--surface-raised))]')}
-      >
-        {children}
-      </RouterLink>
-    )
-  }
-  const Tag = as
-  return <Tag className={base}>{children}</Tag>
+  if (!to) return <section className={base}>{children}</section>
+  return (
+    <section
+      aria-label={label}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest('a,button,input,select,textarea,label,[role="checkbox"]')) return
+        navigate(to)
+      }}
+      className={cx(base, 'group cursor-pointer transition-colors hover:border-line-strong')}
+    >
+      {children}
+    </section>
+  )
 }
 
 export function CardHeader({
   title,
   sync,
   action,
-  linkHint,
+  to,
 }: {
   title: string
   sync?: string
   action?: ReactNode
-  linkHint?: boolean
+  to?: string
 }) {
   return (
-    <div className="flex items-center gap-2 px-pad pt-pad pb-2">
-      <h2 className="text-[12px] font-medium tracking-wide text-muted">{title}</h2>
-      {linkHint && (
-        <ChevronRight className="size-3.5 -translate-x-1 text-faint opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+    <div className="flex min-h-11 items-center gap-2 px-pad pt-pad pb-2">
+      {to ? (
+        <RouterLink to={to} className="inline-flex items-center gap-1 text-[12px] font-medium text-muted hover:text-fg">
+          {title}
+          <ChevronRight className="size-3.5 -translate-x-0.5 text-faint opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+        </RouterLink>
+      ) : (
+        <h2 className="text-[12px] font-medium text-muted">{title}</h2>
       )}
       <div className="ml-auto flex items-center gap-2">
         {sync && <SyncLabel text={sync} />}
